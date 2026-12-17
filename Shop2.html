@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="Shop.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Football products</title>
+  </head>
+  <body>
+    <link rel="stylesheet" href="Shop2.css" />
+    <header class="matchday-header">
+      <nav class="navbar">
+        <a class="brand" href="index.html">FOOTBALL SUPPLIES</a>
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="Shop2.html">Store</a></li>
+          <li><a href="#penalty-game">Penalty Game</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+        <div class="bag-pill">Bag: <span id="bag-count">0</span></div>
+      </nav>
+
+      <div class="hero">
+        <p class="eyebrow">MATCHDAY EDITION • STADIUM GRADE</p>
+        <h1>PRO GEAR &amp; PENALTY SHOOTOUT</h1>
+        <p class="hero-sub">
+          Official match balls, keeper protection, and live cursor-aimed spot
+          kicks under the floodlights.
+        </p>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="products-section">
+        <div class="section-heading">
+          <h2>Shop Gear</h2>
+          <span>In Stock • Ready for Kickoff</span>
+        </div>
+
+        <div class="product-grid">
+          <div id="ball" class="product-card">
+            <span class="badge">Match Ball</span>
+            <img
+              src="https://assets.adidas.com/images/w_1880,f_auto,q_auto/da13fc00f4c04adea8ce517804ec8bd3_9366/JD8045_01_00_standard.jpg"
+              width="500"
+              height="500"
+              alt="World Cup 2026 Trionda ball"
+            />
+            <div class="product-info">
+              <p class="product-title">World Cup 2026 Trionda ball</p>
+              <p class="product-price">price: 40$</p>
+              <button
+                type="button"
+                class="add-bag-btn"
+                data-item="World Cup 2026 Trionda ball"
+              >
+                Add to Bag
+              </button>
+            </div>
+          </div>
+
+          <div id="gloves" class="product-card">
+            <span class="badge">Goalkeeping</span>
+            <img
+              src="https://www.nike.sa/dw/image/v2/BDVB_PRD/on/demandware.static/-/Sites-akeneo-master-catalog/default/dwcd3fbe15/nk/28d/8/9/6/c/6/28d896c6_f8f4_486a_b972_6b1fa802f504.jpg?sw=700&sh=700&sm=fit&q=100&strip=false"
+              alt="blue goalkeeper gloves"
+            />
+            <div class="product-info">
+              <p class="product-title">blue goalkeeper gloves</p>
+              <p class="product-price">price: 55$</p>
+              <button
+                type="button"
+                class="add-bag-btn"
+                data-item="blue goalkeeper gloves"
+              >
+                Add to Bag
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="penalty-game" id="penalty-game">
+        <h2>Penalty Shootout</h2>
+
+        <div class="scoreboard">
+          <div>Goals: <span id="goals">0</span></div>
+          <div>Shots: <span id="shots">0</span></div>
+          <div>Streak: <span id="streak">0</span></div>
+        </div>
+
+        <div class="pitch" id="pitch">
+          <div class="aim-marker" id="aim-marker"></div>
+          <div class="goal-frame" id="goal-frame">
+            <div class="keeper" id="keeper"></div>
+          </div>
+          <div class="football" id="football"></div>
+        </div>
+
+        <div class="controls">
+          <label for="power">Power:</label>
+          <select id="power">
+            <option value="0.65">Controlled</option>
+            <option value="0.82" selected>Normal</option>
+            <option value="0.96">Power Shot</option>
+          </select>
+          <button type="button" id="reset-btn">Reset Score</button>
+        </div>
+
+        <p id="status-message">
+          Move your cursor on the pitch and click anywhere to shoot!
+        </p>
+      </section>
+    </main>
+
+    <footer class="stadium-footer">
+      <div id="about" class="footer-box">
+        <h3>About</h3>
+        <p>Football gear and penalty shootout action.</p>
+      </div>
+      <div id="contact" class="footer-box">
+        <h3>Contact</h3>
+        <p>support@90plus4shop.example</p>
+      </div>
+    </footer>
+
+    <script>
+      const bagButtons = document.querySelectorAll(".add-bag-btn");
+      const bagCountEl = document.getElementById("bag-count");
+      let bagCount = 0;
+
+      bagButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          bagCount += 1;
+          bagCountEl.textContent = bagCount;
+        });
+      });
+
+      const pitch = document.getElementById("pitch");
+      const goalFrame = document.getElementById("goal-frame");
+      const aimMarker = document.getElementById("aim-marker");
+      const keeper = document.getElementById("keeper");
+      const football = document.getElementById("football");
+      const powerSelect = document.getElementById("power");
+      const resetBtn = document.getElementById("reset-btn");
+      const statusMessage = document.getElementById("status-message");
+      const goalsEl = document.getElementById("goals");
+      const shotsEl = document.getElementById("shots");
+      const streakEl = document.getElementById("streak");
+
+      const keeperDives = ["left", "center", "right"];
+      let goals = 0;
+      let shots = 0;
+      let streak = 0;
+      let isAnimating = false;
+
+      function updateScoreboard() {
+        goalsEl.textContent = goals;
+        shotsEl.textContent = shots;
+        streakEl.textContent = streak;
+      }
+
+      function resetPositions() {
+        football.style.transition = "none";
+        football.style.left = "50%";
+        football.style.top = `${pitch.clientHeight - 31}px`;
+        football.style.transform = "translate(-50%, -50%) rotate(0deg)";
+
+        keeper.className = "keeper";
+
+        void football.offsetWidth;
+        football.style.transition =
+          "left 0.4s ease, top 0.4s ease, transform 0.4s ease";
+      }
+
+      function isInsideGoal(x, y) {
+        const pitchRect = pitch.getBoundingClientRect();
+        const goalRect = goalFrame.getBoundingClientRect();
+
+        const goalLeft = goalRect.left - pitchRect.left;
+        const goalRight = goalRect.right - pitchRect.left;
+        const goalTop = goalRect.top - pitchRect.top;
+        const goalBottom = goalRect.bottom - pitchRect.top;
+
+        return (
+          x >= goalLeft && x <= goalRight && y >= goalTop && y <= goalBottom
+        );
+      }
+
+      function getSideFromX(x) {
+        const pitchWidth = pitch.clientWidth;
+        if (x < pitchWidth * 0.38) return "left";
+        if (x > pitchWidth * 0.62) return "right";
+        return "center";
+      }
+
+      pitch.addEventListener("mousemove", (e) => {
+        if (isAnimating) {
+          aimMarker.style.display = "none";
+          return;
+        }
+        const rect = pitch.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        aimMarker.style.display = "block";
+        aimMarker.style.left = `${x}px`;
+        aimMarker.style.top = `${y}px`;
+      });
+
+      pitch.addEventListener("mouseleave", () => {
+        aimMarker.style.display = "none";
+      });
+
+      pitch.addEventListener("click", (e) => {
+        if (isAnimating) return;
+
+        const rect = pitch.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        isAnimating = true;
+        pitch.classList.add("locked");
+        aimMarker.style.display = "none";
+        resetPositions();
+
+        const shotAccuracy = parseFloat(powerSelect.value);
+        const keeperDive =
+          keeperDives[Math.floor(Math.random() * keeperDives.length)];
+        const onTarget = isInsideGoal(x, y);
+        const shotSide = getSideFromX(x);
+
+        football.style.left = `${x}px`;
+        football.style.top = `${y}px`;
+        football.style.transform = "translate(-50%, -50%) rotate(540deg)";
+        keeper.classList.add(`dive-${keeperDive}`);
+
+        shots += 1;
+
+        setTimeout(() => {
+          if (!onTarget) {
+            streak = 0;
+            statusMessage.textContent =
+              "Wide of the goal! Aim inside the posts.";
+          } else {
+            const keeperBlocked =
+              keeperDive === shotSide && Math.random() < shotAccuracy;
+            if (keeperBlocked) {
+              streak = 0;
+              statusMessage.textContent = `Saved! The keeper dived ${keeperDive}.`;
+            } else {
+              goals += 1;
+              streak += 1;
+              statusMessage.textContent = `GOAL! Great placement (${shotSide})!`;
+            }
+          }
+
+          updateScoreboard();
+
+          setTimeout(() => {
+            resetPositions();
+            isAnimating = false;
+            pitch.classList.remove("locked");
+          }, 900);
+        }, 420);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        goals = 0;
+        shots = 0;
+        streak = 0;
+        updateScoreboard();
+        resetPositions();
+        statusMessage.textContent =
+          "Scoreboard reset. Aim with your cursor and click to shoot!";
+      });
+
+      resetPositions();
+    </script>
+    <button
+      type="button"
+      id="secret-discounts-btn"
+      aria-label="Secret discounts"
+      style="
+        background: transparent;
+        border: none;
+        padding: 2px 4px;
+        font-size: 9px;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        color: rgba(120, 120, 120, 0.45);
+        cursor: pointer;
+        font-family: inherit;
+      "
+      onmouseover="this.style.color = 'rgba(120,120,120,0.85)'"
+      onmouseout="this.style.color = 'rgba(120,120,120,0.45)'"
+      onclick="openSecretDiscountModal()"
+    >
+      secret discounts
+    </button>
+
+    <div
+      id="secret-discount-modal"
+      style="
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      "
+      onclick="if (event.target === this) this.style.display = 'none';"
+    >
+      <div
+        style="
+          background: #0d0d12;
+          color: #f4f4f6;
+          border: 2px solid #ffffff;
+          padding: 20px 24px;
+          max-width: 340px;
+          width: 90%;
+          text-align: center;
+          font-family: monospace, sans-serif;
+        "
+      >
+        <p style="margin: 0 0 12px; font-size: 13px">
+          * The dog absorbed your secret discount.
+        </p>
+        <img
+          src="https://media.tenor.com/9XO10qcZnrAAAAAj/annoying-dog-undertale.gif"
+          alt="Sleeping Undertale dog GIF"
+          style="
+            display: block;
+            max-width: 180px;
+            height: auto;
+            margin: 0 auto 14px;
+            image-rendering: pixelated;
+          "
+        />
+        <p style="margin: 0 0 14px; font-size: 12px; color: #ffd166">
+          CODE: BARK20
+        </p>
+        <button
+          type="button"
+          onclick="
+            document.getElementById('secret-discount-modal').style.display =
+              'none'
+          "
+          style="
+            background: #ffffff;
+            color: #0d0d12;
+            border: none;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-family: inherit;
+            cursor: pointer;
+          "
+        >
+          Close
+        </button>
+      </div>
+    </div>
+
+    <script>
+      function openSecretDiscountModal() {
+        document.getElementById("secret-discount-modal").style.display = "flex";
+      }
+    </script>
+  </body>
+</html>
